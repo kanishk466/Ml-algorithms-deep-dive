@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Algorithms — Deep Dive in Hinglish</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a28;
+    --border: #2a2a40;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --accent4: #f9a825;
+    --accent5: #00bcd4;
+    --text: #e8e8f0;
+    --muted: #8888aa;
+    --code-bg: #0d0d18;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(108,99,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(255,101,132,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent2); }
+
+  .search-bar {
+    flex: 1;
+    max-width: 360px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-bar:focus { border-color: var(--accent); }
+  .search-bar::placeholder { color: var(--muted); }
+
+  .algo-count {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ---- LAYOUT ---- */
+  .container {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---- CATEGORY TABS ---- */
+  .category-nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+
+  .cat-tab {
+    padding: 7px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Sora', sans-serif;
+  }
+  .cat-tab:hover { border-color: var(--accent); color: var(--text); }
+  .cat-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* ---- ALGORITHM CARDS ---- */
+  .algo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+
+  .algo-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    cursor: pointer;
+    position: relative;
+  }
+  .algo-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+  }
+  .algo-card.open {
+    grid-column: 1 / -1;
+    cursor: default;
+  }
+  .algo-card.hidden { display: none; }
+
+  .card-header {
+    padding: 20px 22px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    position: relative;
+  }
+
+  .algo-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+
+  .card-title-block { flex: 1; }
+
+  .algo-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .algo-tagline {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .difficulty-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+  .easy { background: rgba(67,233,123,0.12); color: var(--accent3); border: 1px solid rgba(67,233,123,0.2); }
+  .medium { background: rgba(249,168,37,0.12); color: var(--accent4); border: 1px solid rgba(249,168,37,0.2); }
+  .hard { background: rgba(255,101,132,0.12); color: var(--accent2); border: 1px solid rgba(255,101,132,0.2); }
+
+  .card-preview {
+    padding: 0 22px 18px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .expand-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 22px;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--accent);
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  .algo-card:not(.open):hover .expand-hint { background: rgba(108,99,255,0.06); }
+
+  /* ---- DEEP CONTENT ---- */
+  .deep-content {
+    display: none;
+    padding: 0 22px 28px;
+    border-top: 1px solid var(--border);
+    animation: fadeSlide 0.3s ease;
+  }
+  .algo-card.open .deep-content { display: block; }
+  .algo-card.open .expand-hint .arrow { transform: rotate(180deg); }
+  .algo-card.open .card-header { cursor: pointer; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin: 22px 0 10px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .deep-desc {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: #c8c8e0;
+  }
+
+  /* Math formula box */
+  .formula-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 12px 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent);
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+  .formula-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-family: 'Sora', sans-serif;
+  }
+
+  /* Pros/Cons */
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 10px 0;
+  }
+  .pros, .cons {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .pros { border-left: 3px solid var(--accent3); }
+  .cons { border-left: 3px solid var(--accent2); }
+  .pros-cons-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    font-family: 'Space Mono', monospace;
+  }
+  .pros .pros-cons-title { color: var(--accent3); }
+  .cons .pros-cons-title { color: var(--accent2); }
+  .pros-cons li {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.6;
+    list-style: none;
+    padding-left: 14px;
+    position: relative;
+  }
+  .pros li::before { content: '+'; position: absolute; left: 0; color: var(--accent3); font-weight: 700; }
+  .cons li::before { content: '−'; position: absolute; left: 0; color: var(--accent2); font-weight: 700; }
+
+  /* Use cases chips */
+  .use-cases {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .uc-chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  /* Step by step */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .step {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: 'Space Mono', monospace;
+  }
+  .step-text {
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: #c8c8e0;
+    padding-top: 4px;
+  }
+
+  /* Visual demo canvas */
+  .viz-container {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas { border-radius: 8px; max-width: 100%; }
+
+  /* Code snippet */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 10px 0;
+    overflow-x: auto;
+  }
+  .code-block pre {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    color: #a8b8e0;
+  }
+  .code-block .kw { color: #c678dd; }
+  .code-block .fn { color: #61afef; }
+  .code-block .st { color: #98c379; }
+  .code-block .cm { color: #5c6370; font-style: italic; }
+  .code-block .nm { color: #e5c07b; }
+
+  /* When to use / not use */
+  .when-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 10px 0;
+  }
+  .when-use, .when-not {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .when-use { border-top: 3px solid var(--accent5); }
+  .when-not { border-top: 3px solid var(--accent4); }
+  .when-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    font-family: 'Space Mono', monospace;
+  }
+  .when-use .when-title { color: var(--accent5); }
+  .when-not .when-title { color: var(--accent4); }
+
+  /* Hyperparameters table */
+  .param-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.8rem; }
+  .param-table th {
+    background: var(--surface2);
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .param-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid rgba(42,42,64,0.5);
+    color: #c0c0d8;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .param-table tr:hover td { background: rgba(108,99,255,0.04); }
+  .param-name { color: var(--accent); font-family: 'Space Mono', monospace; font-size: 0.75rem; }
+
+  /* Analogy box */
+  .analogy-box {
+    background: linear-gradient(135deg, rgba(108,99,255,0.08), rgba(255,101,132,0.05));
+    border: 1px solid rgba(108,99,255,0.2);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin: 12px 0;
+    font-size: 0.85rem;
+    color: #c8c8e0;
+    line-height: 1.65;
+  }
+  .analogy-box::before {
+    content: '💡 Analogy';
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent4);
+    margin-bottom: 8px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .pros-cons, .when-grid { grid-template-columns: 1fr; }
+    .algo-grid { grid-template-columns: 1fr; }
+    header { padding: 12px 16px; }
+    .container { padding: 20px 14px; }
+  }
+
+  .close-btn {
+    position: absolute;
+    top: 14px; right: 14px;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 1rem;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .close-btn:hover { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+  .algo-card.open .close-btn { display: flex; }
+
+  .tag-cat {
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    display: inline-block;
+  }
+
+  .algo-card[data-border] { border-top: 3px solid; }
+
+  .highlight { color: var(--accent); font-weight: 600; }
+  .highlight2 { color: var(--accent3); font-weight: 600; }
+  .highlight3 { color: var(--accent2); font-weight: 600; }
+
+  .tip-box {
+    background: rgba(67,233,123,0.06);
+    border: 1px solid rgba(67,233,123,0.15);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    color: #c8c8e0;
+    line-height: 1.6;
+    margin: 10px 0;
+  }
+  .tip-box::before {
+    content: '🚀 Pro Tip';
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent3);
+    margin-bottom: 6px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .no-results {
+    text-align: center;
+    color: var(--muted);
+    padding: 60px 20px;
+    font-size: 0.9rem;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ML<span>.deep</span>dive</div>
+  <input class="search-bar" type="text" placeholder="Search algorithm... (e.g. Random Forest, SVM)" id="searchInput" />
+  <div class="algo-count" id="algoCount">12 algorithms</div>
+</header>
+
+<div class="container">
+
+  <div class="category-nav" id="catNav">
+    <button class="cat-tab active" data-cat="all">All</button>
+    <button class="cat-tab" data-cat="regression">Regression</button>
+    <button class="cat-tab" data-cat="classification">Classification</button>
+    <button class="cat-tab" data-cat="ensemble">Ensemble</button>
+    <button class="cat-tab" data-cat="clustering">Clustering</button>
+    <button class="cat-tab" data-cat="deep">Deep Learning</button>
+  </div>
+
+  <div class="no-results" id="noResults">Koi algorithm nahi mila 😅 Try another search!</div>
+  <div class="algo-grid" id="algoGrid"></div>
+
+</div>
+
+<script>
+const ALGOS = [
+  {
+    id: 'linear-reg',
+    name: 'Linear Regression',
+    tagline: 'Seedhi line se prediction karo',
+    icon: '📈',
+    color: '#6c63ff',
+    cat: 'regression',
+    difficulty: 'easy',
+    preview: 'Sabse simple aur fundamental algorithm. Jab output ek continuous number ho (price, temperature, sales) aur input ke saath straight-line relationship ho.',
+
+    description: `Linear Regression ek <span class="highlight">supervised learning</span> algorithm hai jo ek ya zyada <span class="highlight">input variables (X)</span> aur ek <span class="highlight">continuous output variable (Y)</span> ke beech mein <span class="highlight2">linear relationship</span> dhundhta hai.<br><br>
+Sochho jaise school mein padhte the: <b>y = mx + c</b>. Bas yahi hai Linear Regression! Algorithm is line ko <b>"best fit"</b> position pe set karta hai taaki predictions accurate hon.`,
+
+    analogy: `Socho tumhara dost keh raha hai: "Bhai, main jitna zyada padhunga, utne zyada marks milenge." Ye ek linear relationship hai. Linear Regression yehi relationship mathematically capture karta hai — ek seedhi line jो bataye ki X badhane par Y kitna badhega.`,
+
+    formula: `Simple Linear Regression:
+  Ŷ = β₀ + β₁X
+
+Multiple Linear Regression:
+  Ŷ = β₀ + β₁X₁ + β₂X₂ + ... + βₙXₙ
+
+Cost Function (MSE minimize karta hai):
+  J(β) = (1/2m) Σ(Ŷᵢ - Yᵢ)²
+
+Gradient Descent Update:
+  β := β - α · ∂J/∂β`,
+
+    steps: [
+      { n: '01', text: '<b>Data collect karo</b> — Features (X) aur Target (Y) dono chahiye' },
+      { n: '02', text: '<b>Line initialize karo</b> — Random ya zero values se β₀, β₁ start karo' },
+      { n: '03', text: '<b>Prediction karo</b> — Ŷ = β₀ + β₁X formula se' },
+      { n: '04', text: '<b>Error calculate karo</b> — MSE: actual aur predicted ka difference' },
+      { n: '05', text: '<b>Gradient Descent</b> — Error ko minimize karo, β values update karo' },
+      { n: '06', text: '<b>Repeat</b> — Jab tak error minimum na ho jaaye' },
+    ],
+
+    pros: ['Interpret karna bahut aasaan', 'Training bahut fast', 'Kam data mein bhi kaam karta hai', 'Feature importance directly pata chalti hai'],
+    cons: ['Sirf linear relationship pakad sakta hai', 'Outliers se bahut affect hota hai', 'Complex patterns miss ho jaate hain', 'Feature scaling zaroori hai'],
+
+    usecases: ['House Price Prediction', 'Sales Forecasting', 'Weather Prediction', 'Stock Trend', 'Medical Dosage'],
+
+    when: 'Jab output continuous ho. Jab input-output ka relationship linear ho. Jab model explainability chahiye. Jab data chhota ho.',
+    whenNot: 'Jab relationship non-linear ho (e.g., age vs insurance cost). Jab outliers zyada hon. Jab binary classification karni ho.',
+
+    params: [
+      { name: 'fit_intercept', default: 'True', desc: 'β₀ (intercept) fit kare ya nahi' },
+      { name: 'normalize', default: 'False', desc: 'Features ko normalize kare' },
+      { name: 'n_jobs', default: '-1', desc: 'CPU cores use karne ke liye' },
+    ],
+
+    code: `<span class="cm"># Linear Regression — Ghar ki Price Predict karo</span>
+<span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> <span class="nm">LinearRegression</span>
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> <span class="nm">train_test_split</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Data banao — Area aur Price</span>
+X = [[<span class="nm">500</span>], [<span class="nm">750</span>], [<span class="nm">1000</span>], [<span class="nm">1200</span>], [<span class="nm">1500</span>]]
+y = [<span class="nm">25</span>, <span class="nm">35</span>, <span class="nm">50</span>, <span class="nm">60</span>, <span class="nm">75</span>]  <span class="cm"># Lakhs mein</span>
+
+<span class="cm"># Model banao aur train karo</span>
+model = <span class="fn">LinearRegression</span>()
+model.<span class="fn">fit</span>(X, y)
+
+<span class="cm"># Naya ghar ka area 1100 sqft — price?</span>
+price = model.<span class="fn">predict</span>([[<span class="nm">1100</span>]])
+<span class="fn">print</span>(<span class="st">f"Estimated Price: {price[0]:.1f} Lakhs"</span>)
+<span class="cm"># Output: Estimated Price: 55.2 Lakhs</span>`,
+
+    tip: 'Always check R² score (coefficient of determination). R² = 1 matlab perfect fit. R² = 0 matlab model ne kuch nahi seekha. R² > 0.8 generally good maana jaata hai!'
+  },
+
+  {
+    id: 'logistic-reg',
+    name: 'Logistic Regression',
+    tagline: 'Binary classification ka workhorse',
+    icon: '🎯',
+    color: '#ff6584',
+    cat: 'classification',
+    difficulty: 'easy',
+    preview: 'Naam mein "Regression" hai, kaam "Classification" ka. Probability (0–1) predict karta hai. Email spam hai ya nahi? Patient ko disease hai ya nahi?',
+
+    description: `Logistic Regression naam se confuse mat ho — ye classification algorithm hai! Ye ek <span class="highlight">Sigmoid Function</span> use karta hai jo kisi bhi value ko <span class="highlight2">0 se 1 ke beech</span> map karta hai — yaani <span class="highlight3">probability</span>.<br><br>
+Agar probability > 0.5 → Class 1 (Spam / Disease / Yes)<br>
+Agar probability ≤ 0.5 → Class 0 (Not Spam / No Disease / No)`,
+
+    analogy: `Socho ek doctor hai jo decide kar raha hai — "Patient ko diabetes hai ya nahi?" Wo patient ki age, weight, sugar level dekh ke ek probability calculate karta hai: "70% chance hai diabetes ka." Agar 70% > 50% → Haan, diabetes hai. Yahi kaam Logistic Regression karta hai!`,
+
+    formula: `Sigmoid Function:
+  σ(z) = 1 / (1 + e⁻ᶻ)
+
+where z = β₀ + β₁X₁ + β₂X₂ + ...
+
+Output = P(Y=1|X) = σ(z)
+
+Decision Boundary:
+  Y = 1  if P > threshold (default 0.5)
+  Y = 0  if P ≤ threshold
+
+Loss Function (Binary Cross-Entropy):
+  L = -[y·log(p) + (1-y)·log(1-p)]`,
+
+    steps: [
+      { n: '01', text: '<b>Linear combination banao</b> — z = β₀ + β₁X₁ + ...' },
+      { n: '02', text: '<b>Sigmoid apply karo</b> — z ko 0–1 ke beech map karo' },
+      { n: '03', text: '<b>Threshold set karo</b> — 0.5 default hai, lekin adjust kar sakte ho' },
+      { n: '04', text: '<b>Cross-entropy loss calculate karo</b>' },
+      { n: '05', text: '<b>Gradient Descent se weights update karo</b>' },
+      { n: '06', text: '<b>Predict karo</b> — probability > threshold → Class 1' },
+    ],
+
+    pros: ['Fast training', 'Probability output milti hai', 'Interpretable coefficients', 'Regularization support (L1/L2)', 'Works well with linearly separable data'],
+    cons: ['Sirf linear decision boundary', 'Non-linear data pe fail', 'Class imbalance se affect hota hai', 'Outliers sensitive'],
+
+    usecases: ['Email Spam Detection', 'Disease Diagnosis', 'Credit Card Fraud', 'Customer Churn', 'Sentiment (Positive/Negative)'],
+
+    when: 'Jab output binary ho (0/1, Yes/No). Jab probability chahiye sirf class nahi. Jab simple aur fast model chahiye. Jab features aur output ka linear relationship ho.',
+    whenNot: 'Jab classes 2 se zyada hon (use Softmax Regression ya multiclass). Jab decision boundary non-linear ho. Jab data bahut complex ho.',
+
+    params: [
+      { name: 'C', default: '1.0', desc: 'Regularization strength (chhota C = zyada regularization)' },
+      { name: 'penalty', default: "'l2'", desc: 'Regularization type: l1 (sparse), l2 (default)' },
+      { name: 'solver', default: "'lbfgs'", desc: 'Optimization algorithm' },
+      { name: 'max_iter', default: '100', desc: 'Maximum iterations' },
+    ],
+
+    code: `<span class="cm"># Logistic Regression — Spam Detection</span>
+<span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> <span class="nm">LogisticRegression</span>
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> <span class="nm">classification_report</span>
+
+<span class="cm"># Maan lo ye features hain email ke</span>
+<span class="cm"># [word_count, has_link, CAPS_ratio, exclamation_count]</span>
+X_train = [[<span class="nm">50</span>,<span class="nm">0</span>,<span class="nm">0.1</span>,<span class="nm">1</span>], [<span class="nm">20</span>,<span class="nm">1</span>,<span class="nm">0.8</span>,<span class="nm">5</span>], [<span class="nm">100</span>,<span class="nm">0</span>,<span class="nm">0.05</span>,<span class="nm">0</span>]]
+y_train = [<span class="nm">0</span>, <span class="nm">1</span>, <span class="nm">0</span>]  <span class="cm"># 0=Normal, 1=Spam</span>
+
+model = <span class="fn">LogisticRegression</span>(C=<span class="nm">1.0</span>, max_iter=<span class="nm">1000</span>)
+model.<span class="fn">fit</span>(X_train, y_train)
+
+<span class="cm"># Probability predict karo</span>
+proba = model.<span class="fn">predict_proba</span>([[<span class="nm">15</span>, <span class="nm">1</span>, <span class="nm">0.9</span>, <span class="nm">8</span>]])
+<span class="fn">print</span>(<span class="st">f"Spam probability: {proba[0][1]*100:.1f}%"</span>)`,
+
+    tip: 'Class imbalance problem ho toh class_weight="balanced" use karo! Agar positive class rare ho (fraud detection mein 1% fraud hota hai), toh threshold 0.5 se kam karo — jaise 0.3 — taaki zyada frauds pakad sako!'
+  },
+
+  {
+    id: 'decision-tree',
+    name: 'Decision Tree',
+    tagline: 'Sawaal-jawaab ka game — ek decision tree!',
+    icon: '🌳',
+    color: '#43e97b',
+    cat: 'classification',
+    difficulty: 'easy',
+    preview: 'Ek tree structure banata hai jisme har node ek question hai. Responses ke basis pe tree traverse hota hai jab tak final prediction na mile.',
+
+    description: `Decision Tree ek <span class="highlight">non-parametric</span> algorithm hai jo data ko recursively split karta hai. Har split ek <span class="highlight2">feature</span> pe hoti hai, aur goal ye hota hai ki har split ke baad data <span class="highlight3">maximum pure (homogeneous)</span> ho jaaye.<br><br>
+<b>Splitting criteria:</b><br>
+• <b>Gini Impurity</b> (Classification ke liye default)<br>
+• <b>Entropy / Information Gain</b> (Also classification)<br>
+• <b>MSE/MAE</b> (Regression ke liye)`,
+
+    analogy: `20 Questions game yaad hai? "Kya wo animal hai?" → Haan → "Kya wo 4 legs wala hai?" → Naa → "Kya wo fly karta hai?" → Haan → "Chiriya!" Exactly yahi Decision Tree karta hai, bas data se khud ye questions seekhta hai!`,
+
+    formula: `Gini Impurity:
+  Gini(t) = 1 - Σ pᵢ²
+  (pᵢ = class i ki probability at node t)
+
+Entropy:
+  H(t) = -Σ pᵢ · log₂(pᵢ)
+
+Information Gain:
+  IG = H(parent) - Σ [|child|/|parent| · H(child)]
+
+Best split = Maximum Information Gain feature`,
+
+    steps: [
+      { n: '01', text: '<b>Root Node</b> — Poore dataset se shuru karo' },
+      { n: '02', text: '<b>Best feature dhundho</b> — Gini / Information Gain calculate karo har feature ke liye' },
+      { n: '03', text: '<b>Split karo</b> — Best feature pe dataset do parts mein divide karo' },
+      { n: '04', text: '<b>Recursively repeat</b> — Har child node pe wahi process' },
+      { n: '05', text: '<b>Stopping criteria</b> — Max depth, min samples, ya pure nodes pe ruk jao' },
+      { n: '06', text: '<b>Leaf Node</b> — Final class ya value assign karo' },
+    ],
+
+    pros: ['Visual aur interpretable', 'Feature scaling ki zaroorat nahi', 'Numerical aur categorical dono handle karta hai', 'Missing values bhi handle kar sakta hai', 'Feature importance milti hai'],
+    cons: ['Easily overfit ho jaata hai', 'Small data change se tree bahut change ho jaata hai (high variance)', 'Akele use mein weaker', 'Imbalanced data pe bias'],
+
+    usecases: ['Medical Diagnosis', 'Loan Approval', 'Customer Segmentation', 'Rule Extraction', 'Feature Selection'],
+
+    when: 'Jab model explain karna ho stakeholders ko. Jab feature scaling nahi karna. Jab interpretable rules chahiye. Jab small to medium dataset ho.',
+    whenNot: 'Jab data bahut zyada ho. Jab high accuracy chahiye (use Random Forest). Jab data mein noise zyada ho. Production mein akele rarely use karo.',
+
+    params: [
+      { name: 'max_depth', default: 'None', desc: 'Tree ki max depth (overfitting rokne ke liye tune karo)' },
+      { name: 'min_samples_split', default: '2', desc: 'Node split karne ke liye min samples' },
+      { name: 'min_samples_leaf', default: '1', desc: 'Leaf node mein minimum samples' },
+      { name: 'criterion', default: "'gini'", desc: 'Split quality: gini ya entropy' },
+      { name: 'max_features', default: 'None', desc: 'Best split ke liye consider karne wale features' },
+    ],
+
+    code: `<span class="cm"># Decision Tree — Patient Disease Diagnosis</span>
+<span class="kw">from</span> sklearn.tree <span class="kw">import</span> <span class="nm">DecisionTreeClassifier</span>, <span class="nm">export_text</span>
+
+<span class="cm"># Features: [age, fever, cough, fatigue]</span>
+X = [[<span class="nm">25</span>,<span class="nm">1</span>,<span class="nm">1</span>,<span class="nm">0</span>],[<span class="nm">60</span>,<span class="nm">0</span>,<span class="nm">0</span>,<span class="nm">1</span>],[<span class="nm">35</span>,<span class="nm">1</span>,<span class="nm">0</span>,<span class="nm">1</span>],[<span class="nm">45</span>,<span class="nm">0</span>,<span class="nm">1</span>,<span class="nm">0</span>]]
+y = [<span class="nm">1</span>, <span class="nm">0</span>, <span class="nm">1</span>, <span class="nm">0</span>]  <span class="cm"># 1=Flu, 0=Healthy</span>
+
+<span class="cm"># Overfitting rokne ke liye max_depth limit karo</span>
+tree = <span class="fn">DecisionTreeClassifier</span>(max_depth=<span class="nm">3</span>, criterion=<span class="st">'gini'</span>)
+tree.<span class="fn">fit</span>(X, y)
+
+<span class="cm"># Tree ko text mein dekho — fully interpretable!</span>
+feature_names = [<span class="st">'age','fever','cough','fatigue'</span>]
+<span class="fn">print</span>(<span class="fn">export_text</span>(tree, feature_names=feature_names))`,
+
+    tip: 'Decision Tree ka max_depth tune karna SABSE important hai! Without it tree overfit ho jaata hai — har training example yaad kar leta hai. Cross-validation use karo optimal depth find karne ke liye.'
+  },
+
+  {
+    id: 'random-forest',
+    name: 'Random Forest',
+    tagline: 'Bahut saare trees = powerful predictions',
+    icon: '🌲',
+    color: '#f9a825',
+    cat: 'ensemble',
+    difficulty: 'medium',
+    preview: 'Anek Decision Trees banata hai, phir sab ke predictions ka average/vote leta hai. Akele tree se zyada accurate aur robust. Tabular data ka king!',
+
+    description: `Random Forest ek <span class="highlight">Ensemble Learning</span> algorithm hai jo <span class="highlight2">Bagging + Feature Randomness</span> combine karta hai.<br><br>
+<b>2 randomness sources:</b><br>
+1. <b>Bootstrap Sampling:</b> Har tree ek random subset of data pe train hota hai<br>
+2. <b>Feature Randomness:</b> Har split pe sirf random subset of features consider hoti hain<br><br>
+Ye dono cheezon se trees independent aur diverse bante hain, jab sab vote karte hain toh errors cancel out ho jaate hain — is phenomenon ko <span class="highlight3">Variance Reduction</span> kehte hain.`,
+
+    analogy: `Socho tum ek important decision le rahe ho — job offer accept karein ya nahi. Tum akele decide karne ki bajaye 100 log alag alag experts se poochhte ho (ek financial expert, ek career counselor, ek friend who did same job, etc.). Har expert alag perspective deta hai. Phir majority vote se decision. Yahi Random Forest karta hai — 100+ decision trees ke votes se final answer!`,
+
+    formula: `Prediction (Classification):
+  ŷ = mode{T₁(x), T₂(x), ..., Tₙ(x)}
+  (majority vote)
+
+Prediction (Regression):
+  ŷ = (1/n) Σ Tᵢ(x)
+  (average of all trees)
+
+Out-of-Bag Error:
+  OOB = Average error on samples NOT used in each tree's training`,
+
+    steps: [
+      { n: '01', text: '<b>Bootstrap Sampling</b> — N trees ke liye, N random samples with replacement banao' },
+      { n: '02', text: '<b>Random Feature Selection</b> — Har split pe √p features randomly choose karo (p = total features)' },
+      { n: '03', text: '<b>Build Tree</b> — Har sample pe full (unpruned) decision tree banao' },
+      { n: '04', text: '<b>Repeat N times</b> — N = 100, 500, 1000 trees' },
+      { n: '05', text: '<b>Aggregate</b> — Classification: Majority vote | Regression: Average' },
+      { n: '06', text: '<b>Feature Importance</b> — Kaun sa feature zyada important hai ye bhi pata chalta hai' },
+    ],
+
+    pros: ['High accuracy', 'Overfitting kam', 'Feature importance milti hai', 'Missing values handle karta hai', 'Parallel training possible', 'Outliers se robust'],
+    cons: ['Interpretability kam (black box thoda)', 'Real-time prediction slow (100s trees)', 'Memory zyada', 'Noisy regression data pe struggle'],
+
+    usecases: ['Stock Market Prediction', 'Credit Risk Assessment', 'Medical Diagnosis', 'Feature Selection', 'E-commerce Recommendations', 'Fraud Detection'],
+
+    when: 'Jab accuracy important ho. Jab overfitting concern ho. Jab tabular/structured data ho. Jab feature importance chahiye. Default choice when confused!',
+    whenNot: 'Jab real-time fast prediction chahiye. Jab model explain karna ho (use single Decision Tree). Jab data sequential ho (use LSTM). Jab image/text ho.',
+
+    params: [
+      { name: 'n_estimators', default: '100', desc: 'Trees ki number (zyada = better but slow)' },
+      { name: 'max_depth', default: 'None', desc: 'Har tree ki max depth' },
+      { name: 'max_features', default: "'sqrt'", desc: 'Har split pe features: sqrt(p) classification, p/3 regression' },
+      { name: 'min_samples_leaf', default: '1', desc: 'Leaf mein minimum samples' },
+      { name: 'n_jobs', default: '-1', desc: 'Parallel training ke liye CPU cores' },
+    ],
+
+    code: `<span class="cm"># Random Forest — Credit Risk Assessment</span>
+<span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> <span class="nm">RandomForestClassifier</span>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Model banao</span>
+rf = <span class="fn">RandomForestClassifier</span>(
+    n_estimators=<span class="nm">200</span>,
+    max_depth=<span class="nm">10</span>,
+    min_samples_leaf=<span class="nm">5</span>,
+    n_jobs=<span class="nm">-1</span>,
+    random_state=<span class="nm">42</span>
+)
+rf.<span class="fn">fit</span>(X_train, y_train)
+
+<span class="cm"># Feature importance — kaunsi feature sabse important hai?</span>
+importance = pd.<span class="fn">Series</span>(
+    rf.feature_importances_,
+    index=feature_names
+).<span class="fn">sort_values</span>(ascending=<span class="nm">False</span>)
+<span class="fn">print</span>(importance.<span class="fn">head</span>(<span class="nm">5</span>))
+
+<span class="cm"># OOB score — free validation score!</span>
+rf_oob = <span class="fn">RandomForestClassifier</span>(oob_score=<span class="nm">True</span>, n_estimators=<span class="nm">200</span>)
+rf_oob.<span class="fn">fit</span>(X_train, y_train)
+<span class="fn">print</span>(<span class="st">f"OOB Score: {rf_oob.oob_score_:.3f}"</span>)`,
+
+    tip: 'n_estimators ke liye "jitna zyada utna acha" principle work karta hai — ek point ke baad accuracy aur improve nahi hoti but time badhta rehta hai. 100–500 trees usually optimal hain. oob_score=True set karo — ye validation set ki zaroorat khatam kar deta hai!'
+  },
+
+  {
+    id: 'svm',
+    name: 'Support Vector Machine',
+    tagline: 'Maximum margin se classes separate karo',
+    icon: '⚡',
+    color: '#00bcd4',
+    cat: 'classification',
+    difficulty: 'medium',
+    preview: 'Do classes ke beech maximum distance wala hyperplane dhundhta hai. Images, text, bioinformatics ke liye powerful. High-dimensional data mein chamkta hai.',
+
+    description: `SVM ek <span class="highlight">maximum-margin classifier</span> hai. Ye do classes ke beech sabse <span class="highlight2">wide "street"</span> dhundhta hai — jis data point se ye line sabse chhote distance pe hoti hai use <span class="highlight3">Support Vectors</span> kehte hain.<br><br>
+<b>Kernel Trick:</b> SVM ki superpower! Jab data linearly separable nahi hota, toh SVM data ko higher dimension mein project karta hai jahan wo separable ho jaata hai — bina actually project kiye (kernel function use karke). Is trick se non-linear boundaries bhi ban sakti hain!`,
+
+    analogy: `Socho tum apne room mein cats aur dogs ko alag karna chahte ho. Ek straight rope (hyperplane) daalte ho jis se cats ek side hon, dogs doosri side. Lekin tum ye rope is tarah daaloge ki dono sides ke animals se <b>maximum distance</b> ho — taaki future mein koi naya animal aaye toh confuse na ho. Support Vectors = wo animals jo rope ke sabse paas hain.`,
+
+    formula: `Optimization Problem (Hard Margin):
+  Maximize: 2/||w||  (margin = 2/||w||)
+  Subject to: yᵢ(w·xᵢ + b) ≥ 1
+
+Soft Margin (with slack ξ):
+  Minimize: ½||w||² + C·Σξᵢ
+
+Kernel Functions:
+  Linear:     K(x,z) = x·z
+  RBF/Gaussian: K(x,z) = exp(-γ||x-z||²)
+  Polynomial: K(x,z) = (x·z + 1)ᵈ`,
+
+    steps: [
+      { n: '01', text: '<b>Kernel choose karo</b> — Linear (linearly separable data), RBF (general purpose)' },
+      { n: '02', text: '<b>Data scale karo</b> — SVM ke liye StandardScaler ZAROOR use karo' },
+      { n: '03', text: '<b>C parameter tune karo</b> — Small C = wider margin, more misclassification allowed; Large C = strict boundary' },
+      { n: '04', text: '<b>γ (gamma) tune karo</b> (for RBF) — Small γ = smooth boundary; Large γ = complex, overfit risk' },
+      { n: '05', text: '<b>Support Vectors find karo</b> — Ye hi boundary define karte hain' },
+      { n: '06', text: '<b>Hyperplane define hota hai</b> — sirf support vectors se, baaki data points irrelevant!' },
+    ],
+
+    pros: ['High-dimensional data mein excellent', 'Kernel trick se non-linear data handle', 'Support vectors hi matter karte hain (memory efficient)', 'Overfitting relatively kam'],
+    cons: ['Large datasets pe bahut slow O(n²) to O(n³)', 'Feature scaling zaroori', 'Probability directly nahi milti', 'Hyperparameter tuning mushkil', 'Noisy data pe struggle'],
+
+    usecases: ['Image Classification', 'Text Classification', 'Bioinformatics (Gene Classification)', 'Face Detection', 'Handwriting Recognition'],
+
+    when: 'High-dimensional data (text, images). Medium-sized dataset (<100k samples). Jab clear margin of separation ho. Jab features > samples ho.',
+    whenNot: 'Very large datasets (slow training). Jab probability output chahiye. Jab interpretability chahiye. Noisy data ya overlapping classes.',
+
+    params: [
+      { name: 'C', default: '1.0', desc: 'Regularization: chhota = wider margin, bada = strict' },
+      { name: 'kernel', default: "'rbf'", desc: "'linear', 'rbf', 'poly', 'sigmoid'" },
+      { name: 'gamma', default: "'scale'", desc: 'RBF kernel width: chhota = smooth, bada = complex' },
+      { name: 'degree', default: '3', desc: 'Polynomial kernel degree' },
+    ],
+
+    code: `<span class="cm"># SVM — Text Classification (Sentiment Analysis)</span>
+<span class="kw">from</span> sklearn.svm <span class="kw">import</span> <span class="nm">SVC</span>
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> <span class="nm">StandardScaler</span>
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> <span class="nm">Pipeline</span>
+
+<span class="cm"># Pipeline: scale + SVM (ZAROORI hai scaling!)</span>
+svm_pipeline = <span class="fn">Pipeline</span>([
+    (<span class="st">'scaler'</span>, <span class="fn">StandardScaler</span>()),
+    (<span class="st">'svm'</span>, <span class="fn">SVC</span>(
+        kernel=<span class="st">'rbf'</span>,
+        C=<span class="nm">10</span>,
+        gamma=<span class="st">'scale'</span>,
+        probability=<span class="nm">True</span>  <span class="cm"># Probability bhi chahiye</span>
+    ))
+])
+
+svm_pipeline.<span class="fn">fit</span>(X_train, y_train)
+<span class="fn">print</span>(<span class="st">f"Test Accuracy: {svm_pipeline.score(X_test, y_test):.3f}"</span>)
+
+<span class="cm"># Support Vectors ka count</span>
+<span class="fn">print</span>(<span class="st">f"Support Vectors: {svm_pipeline['svm'].n_support_}"</span>)`,
+
+    tip: 'SVM ke liye GridSearchCV se C aur gamma tune karo: C = [0.1, 1, 10, 100] aur gamma = [0.001, 0.01, 0.1, 1]. Dono ka combination try karo! RBF kernel almost hamesha Linear se better perform karta hai non-linear data pe.'
+  },
+
+  {
+    id: 'knn',
+    name: 'K-Nearest Neighbors',
+    tagline: 'Bata tumhare padosi kaun hain, main bata dunga tum kaun ho',
+    icon: '👥',
+    color: '#e040fb',
+    cat: 'classification',
+    difficulty: 'easy',
+    preview: 'New data point ke K sabse kareeb neighbors dhundhta hai aur unke basis pe classify karta hai. Simple, no training, but slow at prediction.',
+
+    description: `KNN ek <span class="highlight">lazy learning</span> algorithm hai — matlab <b>training ke waqt kuch nahi seekhta</b>, sirf data store kar leta hai. Prediction ke time pe:<br><br>
+1. New point ke <span class="highlight2">K nearest neighbors</span> dhundho (Euclidean distance se)<br>
+2. <span class="highlight3">Classification:</span> Majority vote → jo class zyada ho<br>
+3. <span class="highlight3">Regression:</span> Average of K neighbors<br><br>
+<b>Distance Metrics:</b><br>
+• Euclidean: √Σ(xᵢ - yᵢ)²  (most common)<br>
+• Manhattan: Σ|xᵢ - yᵢ|<br>
+• Minkowski: (Σ|xᵢ - yᵢ|ᵖ)^(1/p)`,
+
+    analogy: `Tu naya sheher aaya hai aur pooch raha hai "Yahan ka khana kaisa hai?" Tere dost Google Maps pe 5 nearby restaurants ka review check karta hai. 4 restaurants ka review 4+ star hai → "Haan yahan khana accha hai!" Yahi KNN karta hai — K = 5 neighbors ke reviews (labels) se decide karta hai.`,
+
+    formula: `Distance (Euclidean):
+  d(x, y) = √(Σᵢ (xᵢ - yᵢ)²)
+
+Classification Prediction:
+  ŷ = mode{y(x₁), y(x₂), ..., y(xₖ)}
+
+Regression Prediction:
+  ŷ = (1/K) Σ y(xᵢ)
+
+Weighted KNN:
+  ŷ = Σ (1/dᵢ · yᵢ) / Σ (1/dᵢ)`,
+
+    steps: [
+      { n: '01', text: '<b>Data store karo</b> — Training time pe bas data memory mein rakho (training nahi hoti!)' },
+      { n: '02', text: '<b>K choose karo</b> — Odd number prefer karo (tie breaking), cross-validation se tune karo' },
+      { n: '03', text: '<b>New point aaya</b> — Har training point se distance calculate karo' },
+      { n: '04', text: '<b>K smallest distances</b> — Sort karo aur K nearest leke aao' },
+      { n: '05', text: '<b>Vote/Average</b> — Classification: majority class | Regression: average value' },
+      { n: '06', text: '<b>Feature Scaling ZAROORI</b> — StandardScaler use karo warna badi values dominate karengi' },
+    ],
+
+    pros: ['No training time', 'Simple implementation', 'Naturally handles multi-class', 'Adaptable to new data instantly', 'Non-linear boundaries possible'],
+    cons: ['Prediction bahut slow (O(n·d))', 'Memory zyada (whole training data store)', 'High dimensions mein fail (curse of dimensionality)', 'Feature scaling mandatory', 'Outliers ka bura effect'],
+
+    usecases: ['Recommendation Systems', 'Image Recognition', 'Anomaly Detection', 'Medical Diagnosis', 'Document Classification'],
+
+    when: 'Small to medium dataset. Jab training data frequently update ho. Jab decision boundary bahut complex ho. Recommendation systems. Baseline model ke liye.',
+    whenNot: 'Large datasets (prediction bahut slow). High-dimensional data. Real-time applications. Jab memory limited ho.',
+
+    params: [
+      { name: 'n_neighbors (K)', default: '5', desc: 'K = kitne nearest neighbors dekho' },
+      { name: 'metric', default: "'euclidean'", desc: 'Distance measure' },
+      { name: 'weights', default: "'uniform'", desc: "'uniform' ya 'distance' (kareeb wala zyada vote)" },
+      { name: 'algorithm', default: "'auto'", desc: "'ball_tree', 'kd_tree' for faster search" },
+    ],
+
+    code: `<span class="cm"># KNN — Movie Recommendation System</span>
+<span class="kw">from</span> sklearn.neighbors <span class="kw">import</span> <span class="nm">KNeighborsClassifier</span>
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> <span class="nm">StandardScaler</span>
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> <span class="nm">cross_val_score</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># STEP 1: Scaling ZAROOR karo!</span>
+scaler = <span class="fn">StandardScaler</span>()
+X_scaled = scaler.<span class="fn">fit_transform</span>(X_train)
+
+<span class="cm"># STEP 2: Best K dhundho</span>
+k_scores = []
+<span class="kw">for</span> k <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">21</span>):
+    knn = <span class="fn">KNeighborsClassifier</span>(n_neighbors=k)
+    scores = <span class="fn">cross_val_score</span>(knn, X_scaled, y_train, cv=<span class="nm">5</span>)
+    k_scores.<span class="fn">append</span>(scores.<span class="fn">mean</span>())
+
+best_k = np.<span class="fn">argmax</span>(k_scores) + <span class="nm">1</span>
+<span class="fn">print</span>(<span class="st">f"Best K: {best_k}, Score: {max(k_scores):.3f}"</span>)
+
+<span class="cm"># STEP 3: Final model</span>
+knn = <span class="fn">KNeighborsClassifier</span>(n_neighbors=best_k, weights=<span class="st">'distance'</span>)
+knn.<span class="fn">fit</span>(X_scaled, y_train)`,
+
+    tip: 'K value kaise choose karein? K = √n (n = training samples) ek acha starting point hai. Hamesha odd K choose karo binary classification mein tie avoid karne ke liye. Elbow method: K vs error plot banao — jahan "elbow" ho wahi K choose karo!'
+  },
+
+  {
+    id: 'naive-bayes',
+    name: 'Naive Bayes',
+    tagline: 'Probability se classification — text ka champion',
+    icon: '📧',
+    color: '#ff7043',
+    cat: 'classification',
+    difficulty: 'easy',
+    preview: 'Bayes Theorem use karta hai classification ke liye. "Naive" isliye kyunki features ko independent manta hai. Text classification mein unbeatable speed!',
+
+    description: `Naive Bayes <span class="highlight">Bayes Theorem</span> pe based hai aur "naive" assumption karta hai ki saari features <span class="highlight3">conditionally independent</span> hain given the class.<br><br>
+Real world mein ye assumption galat hoti hai (e.g., "rainy" aur "cloudy" independent nahi hain), lekin surprisingly <span class="highlight2">still works very well</span> especially text data pe!<br><br>
+<b>Variants:</b><br>
+• <b>GaussianNB:</b> Continuous features, normal distribution assume karta hai<br>
+• <b>MultinomialNB:</b> Word counts / frequencies — text ke liye best!<br>
+• <b>BernoulliNB:</b> Binary features (word present hai ya nahi)`,
+
+    analogy: `Ek doctor hai jo patient dekh ke diagnosis karta hai: "Fever hai, Khansi hai, Thakaan hai → Flu probability 80%, COVID 60%, Cold 30%." Har symptom ko independently check karta hai. Bayes Theorem kehta hai: "Given ye symptoms, kaunsi disease most likely hai?" Yahi Naive Bayes karta hai — har feature ke evidence ko combine karke final probability nikalta hai!`,
+
+    formula: `Bayes Theorem:
+  P(Y|X) = P(X|Y) · P(Y) / P(X)
+
+Naive Independence Assumption:
+  P(X|Y) = P(x₁|Y) · P(x₂|Y) · ... · P(xₙ|Y)
+
+Classification:
+  ŷ = argmax_y P(Y=y) · Π P(xᵢ|Y=y)
+
+Log form (numerical stability):
+  ŷ = argmax_y [log P(y) + Σ log P(xᵢ|y)]`,
+
+    steps: [
+      { n: '01', text: '<b>Prior calculate karo</b> — P(Y) = each class ki frequency in training data' },
+      { n: '02', text: '<b>Likelihood calculate karo</b> — P(xᵢ|Y) = each feature given each class' },
+      { n: '03', text: '<b>Laplace Smoothing</b> — Zero probability problem solve karo (unseen words)' },
+      { n: '04', text: '<b>Posterior calculate karo</b> — P(Y|X) ∝ P(Y) × ΠP(xᵢ|Y)' },
+      { n: '05', text: '<b>Highest probability class</b> — Prediction = argmax class' },
+    ],
+
+    pros: ['Bahut fast training aur prediction', 'Kam data mein bhi kaam karta hai', 'High-dimensional data handle karta hai', 'Text classification mein excellent', 'Real-time prediction possible'],
+    cons: ['Naive independence assumption often wrong', 'Numeric features ke liye Gaussian assumption', 'Correlated features mein performance drop', 'Probability estimates always accurate nahi hoti'],
+
+    usecases: ['Email Spam Filtering', 'News Article Categorization', 'Sentiment Analysis', 'Medical Diagnosis', 'Real-time Classification'],
+
+    when: 'Text classification (NLP tasks). Jab training data bahut kam ho. Jab real-time prediction chahiye. Jab features genuinely independent hon. Baseline ke liye excellent!',
+    whenNot: 'Jab features highly correlated hon. Jab exact probability estimates chahiye. Complex non-linear data.',
+
+    params: [
+      { name: 'var_smoothing', default: '1e-9', desc: 'Gaussian NB: numerical stability ke liye' },
+      { name: 'alpha', default: '1.0', desc: 'Multinomial/Bernoulli: Laplace smoothing parameter' },
+      { name: 'fit_prior', default: 'True', desc: 'Class prior probabilities seekhe ya uniform use kare' },
+    ],
+
+    code: `<span class="cm"># Naive Bayes — Spam Detection (Text)</span>
+<span class="kw">from</span> sklearn.naive_bayes <span class="kw">import</span> <span class="nm">MultinomialNB</span>
+<span class="kw">from</span> sklearn.feature_extraction.text <span class="kw">import</span> <span class="nm">TfidfVectorizer</span>
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> <span class="nm">Pipeline</span>
+
+<span class="cm"># Sample emails</span>
+emails = [
+    <span class="st">"Win a free iPhone now click here"</span>,
+    <span class="st">"Meeting tomorrow at 3pm regarding project"</span>,
+    <span class="st">"Congratulations you won 1 crore lottery"</span>,
+    <span class="st">"Please review the attached document"</span>
+]
+labels = [<span class="nm">1</span>, <span class="nm">0</span>, <span class="nm">1</span>, <span class="nm">0</span>]  <span class="cm"># 1=Spam, 0=Ham</span>
+
+<span class="cm"># TF-IDF + MultinomialNB Pipeline</span>
+spam_detector = <span class="fn">Pipeline</span>([
+    (<span class="st">'tfidf'</span>, <span class="fn">TfidfVectorizer</span>(ngram_range=(<span class="nm">1</span>,<span class="nm">2</span>))),
+    (<span class="st">'nb'</span>, <span class="fn">MultinomialNB</span>(alpha=<span class="nm">0.1</span>))
+])
+spam_detector.<span class="fn">fit</span>(emails, labels)
+
+test = [<span class="st">"Free gift card claim now limited offer"</span>]
+<span class="fn">print</span>(<span class="st">"Spam!"</span> <span class="kw">if</span> spam_detector.<span class="fn">predict</span>(test)[<span class="nm">0</span>] <span class="kw">else</span> <span class="st">"Ham!"</span>)`,
+
+    tip: 'Text ke liye MultinomialNB use karo TF-IDF ke saath. Alpha (Laplace smoothing) tune karo — 0.1 se 1.0 try karo. Agar alpha = 0 → zero probability for unseen words (kharab!). Larger alpha → smoother probabilities.'
+  },
+
+  {
+    id: 'xgboost',
+    name: 'XGBoost',
+    tagline: 'Kaggle competitions ka undisputed king!',
+    icon: '🏆',
+    color: '#ff5722',
+    cat: 'ensemble',
+    difficulty: 'hard',
+    preview: 'Gradient Boosting ka optimized version. Ek ke baad ek weak learners banata hai, pichle ki mistakes pe focus karta hai. Tabular data pe best-in-class!',
+
+    description: `XGBoost (eXtreme Gradient Boosting) ek <span class="highlight">Gradient Boosting</span> algorithm hai jo <span class="highlight2">sequentially</span> weak learners (small decision trees) banata hai. Har new tree <b>pichli trees ki mistakes</b> ko correct karne ki koshish karta hai.<br><br>
+<b>Random Forest vs XGBoost:</b><br>
+• Random Forest: Trees ko <b>parallel</b> banata hai, independent hain<br>
+• XGBoost: Trees ko <b>sequentially</b> banata hai, har tree pichle ki error pe focus karta hai<br><br>
+<span class="highlight3">XGBoost ki special optimizations:</span> Regularization (L1+L2), parallel processing, tree pruning, handling missing values, cache-aware access.`,
+
+    analogy: `Maan lo tumhara student exam mein fail ho gaya. Normal approach: naya teacher laao (Random Forest). XGBoost approach: Pehla teacher padhata hai. Jo questions student ne galat kiye, doosra teacher SIRF wohi questions padhata hai. Teesra teacher baaki galat questions padhata hai. Aise 100 teachers ki ek chain ban jaati hai jo har baar pichli galtion ko fix karte hain — result: bohot accha student!`,
+
+    formula: `Objective Function:
+  L(φ) = Σ l(yᵢ, ŷᵢ) + Σ Ω(fₖ)
+  
+where Ω(f) = γT + ½λ||w||² (regularization)
+
+Prediction at step t:
+  ŷᵢ⁽ᵗ⁾ = ŷᵢ⁽ᵗ⁻¹⁾ + η · fₜ(xᵢ)
+
+Residuals (Pseudo-residuals):
+  rᵢ = -∂l(yᵢ, ŷᵢ)/∂ŷᵢ
+
+η = learning rate (shrinkage)`,
+
+    steps: [
+      { n: '01', text: '<b>Initialize</b> — Pehli prediction: target ka mean (regression) ya log-odds (classification)' },
+      { n: '02', text: '<b>Residuals calculate karo</b> — Actual - Predicted = Errors (pseudo-residuals)' },
+      { n: '03', text: '<b>New tree banao</b> — Residuals predict karne ke liye tree fit karo' },
+      { n: '04', text: '<b>Update prediction</b> — ŷ(new) = ŷ(old) + learning_rate × tree_prediction' },
+      { n: '05', text: '<b>Repeat</b> — n_estimators times ya early stopping pe ruk jao' },
+      { n: '06', text: '<b>Final prediction</b> — Sab trees ka sum = final answer' },
+    ],
+
+    pros: ['State-of-the-art tabular data accuracy', 'Built-in L1/L2 regularization', 'Missing values handle karta hai', 'Feature importance', 'Early stopping support', 'Parallel aur distributed computing'],
+    cons: ['Many hyperparameters to tune', 'Overfitting risk zyada', 'Slow on very large data (vs LightGBM)', 'Memory intensive', 'Less interpretable'],
+
+    usecases: ['Financial Risk Modeling', 'Click-Through Rate Prediction', 'Disease Prediction', 'Customer Churn', 'Any Kaggle Competition 😄'],
+
+    when: 'Tabular/structured data pe best performance chahiye. Kaggle competition. Jab feature engineering done ho. Production models for classification/regression.',
+    whenNot: 'Image data (CNN use karo). Sequential data (LSTM). Very large datasets (LightGBM faster hai). Jab interpretability critical ho.',
+
+    params: [
+      { name: 'n_estimators', default: '100', desc: 'Trees ki number (early stopping ke saath badhao)' },
+      { name: 'learning_rate', default: '0.1', desc: 'Shrinkage: chhota = slow learning but better generalization' },
+      { name: 'max_depth', default: '6', desc: 'Tree depth: overfit control (3-10 range)' },
+      { name: 'subsample', default: '1.0', desc: 'Har tree ke liye data fraction (0.8 good practice)' },
+      { name: 'colsample_bytree', default: '1.0', desc: 'Har tree ke liye feature fraction' },
+      { name: 'reg_alpha', default: '0', desc: 'L1 regularization (Lasso)' },
+      { name: 'reg_lambda', default: '1', desc: 'L2 regularization (Ridge)' },
+    ],
+
+    code: `<span class="cm"># XGBoost — Customer Churn Prediction</span>
+<span class="kw">import</span> xgboost <span class="kw">as</span> xgb
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> <span class="nm">cross_val_score</span>
+
+<span class="cm"># XGBoost model with good defaults</span>
+model = xgb.<span class="fn">XGBClassifier</span>(
+    n_estimators=<span class="nm">1000</span>,
+    learning_rate=<span class="nm">0.05</span>,     <span class="cm"># chhota learning rate</span>
+    max_depth=<span class="nm">5</span>,
+    subsample=<span class="nm">0.8</span>,
+    colsample_bytree=<span class="nm">0.8</span>,
+    reg_alpha=<span class="nm">0.1</span>,
+    reg_lambda=<span class="nm">1.0</span>,
+    early_stopping_rounds=<span class="nm">50</span>,  <span class="cm"># Overfitting rokta hai</span>
+    eval_metric=<span class="st">'auc'</span>,
+    random_state=<span class="nm">42</span>
+)
+
+model.<span class="fn">fit</span>(
+    X_train, y_train,
+    eval_set=[(X_val, y_val)],
+    verbose=<span class="nm">100</span>
+)
+
+<span class="fn">print</span>(<span class="st">f"Best iteration: {model.best_iteration}"</span>)`,
+
+    tip: 'Golden Rule: learning_rate chhota rakho (0.01-0.1) aur n_estimators bada karo + early_stopping use karo! Subsample=0.8, colsample_bytree=0.8 hamesha set karo — stochasticity se overfitting kam hoti hai. Optuna ya Hyperopt se hyperparameter tuning automate karo!'
+  },
+
+  {
+    id: 'kmeans',
+    name: 'K-Means Clustering',
+    tagline: 'Data ko K groups mein automatically divide karo',
+    icon: '🎨',
+    color: '#26c6da',
+    cat: 'clustering',
+    difficulty: 'easy',
+    preview: 'Unsupervised algorithm jo data ko K clusters mein divide karta hai. Labels nahi chahiye! Customer segmentation, image compression, anomaly detection.',
+
+    description: `K-Means ek <span class="highlight">unsupervised clustering</span> algorithm hai. Labels nahi chahiye — algorithm khud similar data points ko <span class="highlight2">groups (clusters)</span> mein organize karta hai.<br><br>
+Algorithm iteratively <span class="highlight3">centroids (cluster centers)</span> update karta rehta hai jab tak clusters stable na ho jayein. Ye <b>within-cluster sum of squares (WCSS)</b> minimize karta hai — matlab har cluster ke andar points maximum close hon.`,
+
+    analogy: `Socho tum ek new city mein ho aur 1000 log hain. Tum 5 groups banana chahte ho. Pehle randomly 5 log choose karo as "leaders". Ab har baaki aadmi apne nearest leader ke paas chala jaata hai. Ab har group ka naya "average location" center ban jaata hai. Phir se sab apne nearest center ke paas jaate hain. Yahi process repeat hoti hai jab tak groups stable na ho jayein!`,
+
+    formula: `Objective (Minimize WCSS):
+  J = Σₖ Σᵢ∈Cₖ ||xᵢ - μₖ||²
+
+Assignment Step:
+  cᵢ = argmin_k ||xᵢ - μₖ||²
+
+Update Step:
+  μₖ = (1/|Cₖ|) Σᵢ∈Cₖ xᵢ
+
+Choosing K — Elbow Method:
+  Plot K vs WCSS → Find "elbow point"`,
+
+    steps: [
+      { n: '01', text: '<b>K choose karo</b> — Elbow Method ya domain knowledge se' },
+      { n: '02', text: '<b>Centroids initialize karo</b> — K-Means++ (smart initialization) ya random' },
+      { n: '03', text: '<b>Assignment</b> — Har point ko nearest centroid ke cluster mein assign karo' },
+      { n: '04', text: '<b>Update</b> — Har cluster ka new centroid = all points ka mean' },
+      { n: '05', text: '<b>Repeat</b> — Jab tak centroids stable na ho jayein (convergence)' },
+      { n: '06', text: '<b>Evaluate</b> — Silhouette Score se cluster quality measure karo' },
+    ],
+
+    pros: ['Simple aur fast', 'Large datasets pe scalable', 'Easily interpretable clusters', 'Memory efficient'],
+    cons: ['K pehle se specify karna padta hai', 'Random initialization sensitive', 'Only spherical clusters detect karta hai', 'Outliers se affected', 'Non-convex shapes handle nahi karta'],
+
+    usecases: ['Customer Segmentation', 'Image Compression', 'Document Clustering', 'Anomaly Detection', 'Market Basket Analysis'],
+
+    when: 'Jab groups/segments dhundhne hon without labels. Customer segmentation. Document grouping. Image compression. Exploratory data analysis.',
+    whenNot: 'Jab K pata nahi (try DBSCAN). Jab clusters non-spherical shapes mein hon. Jab outliers bahut zyada hon. Jab cluster sizes bahut different hon.',
+
+    params: [
+      { name: 'n_clusters (K)', default: '8', desc: 'Clusters ki number — Elbow method se tune karo' },
+      { name: 'init', default: "'k-means++'", desc: 'Centroid initialization (k-means++ >> random)' },
+      { name: 'n_init', default: '10', desc: 'Kitni baar different initializations try karo' },
+      { name: 'max_iter', default: '300', desc: 'Maximum iterations' },
+    ],
+
+    code: `<span class="cm"># K-Means — Customer Segmentation</span>
+<span class="kw">from</span> sklearn.cluster <span class="kw">import</span> <span class="nm">KMeans</span>
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> <span class="nm">StandardScaler</span>
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> <span class="nm">silhouette_score</span>
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+<span class="cm"># Scale karna zaroori hai!</span>
+scaler = <span class="fn">StandardScaler</span>()
+X_scaled = scaler.<span class="fn">fit_transform</span>(X)  <span class="cm"># [age, income, spend_score]</span>
+
+<span class="cm"># Elbow Method — Best K dhundho</span>
+wcss = []
+silhouette = []
+<span class="kw">for</span> k <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">2</span>, <span class="nm">11</span>):
+    km = <span class="fn">KMeans</span>(n_clusters=k, init=<span class="st">'k-means++'</span>, n_init=<span class="nm">10</span>)
+    km.<span class="fn">fit</span>(X_scaled)
+    wcss.<span class="fn">append</span>(km.inertia_)
+    silhouette.<span class="fn">append</span>(<span class="fn">silhouette_score</span>(X_scaled, km.labels_))
+
+<span class="cm"># Best K = max silhouette score!</span>
+best_k = silhouette.<span class="fn">index</span>(<span class="fn">max</span>(silhouette)) + <span class="nm">2</span>
+<span class="fn">print</span>(<span class="st">f"Best K: {best_k}"</span>)
+
+<span class="cm"># Final clustering</span>
+kmeans = <span class="fn">KMeans</span>(n_clusters=best_k)
+segments = kmeans.<span class="fn">fit_predict</span>(X_scaled)`,
+
+    tip: 'Sirf Elbow method pe mat ruko — Silhouette Score (-1 to +1) bhi check karo. +1 = perfect clustering, 0 = overlapping, -1 = wrong assignment. K choose karte waqt domain knowledge bhi use karo: 5 customer segments zyada actionable hain than 47!'
+  },
+
+  {
+    id: 'cnn',
+    name: 'CNN — Convolutional Neural Net',
+    tagline: 'Images ki language samajhta hai',
+    icon: '📸',
+    color: '#7c4dff',
+    cat: 'deep',
+    difficulty: 'hard',
+    preview: 'Image data ke liye specially designed deep learning architecture. Spatial patterns automatically seekhta hai. Computer Vision ka backbone!',
+
+    description: `CNN ek deep learning architecture hai jo images process karne ke liye specifically designed hai. Ye <span class="highlight">convolutional layers</span> use karta hai jo <span class="highlight2">local spatial features</span> detect karte hain — edges, textures, shapes, objects — automatically!<br><br>
+<b>Key layers:</b><br>
+• <b>Conv Layer:</b> Filters/kernels slide karte hain image pe, features detect karte hain<br>
+• <b>ReLU:</b> Non-linearity add karta hai (negative values = 0)<br>
+• <b>Pooling:</b> Feature maps ka size reduce karta hai (spatial invariance)<br>
+• <b>FC Layer:</b> Final classification/regression`,
+
+    analogy: `Socho ek detective hai jo crime scene ki photo dekh raha hai. Pehle wo edges dhundta hai, phir shapes, phir objects, phir finally "ek knife hai scene mein." CNN bhi exactly yahi karta hai — pehli layers simple features (edges, corners) detect karti hain, deeper layers complex features (eyes, faces, cars) detect karte hain!`,
+
+    formula: `Convolution Operation:
+  (f * g)[n] = Σ f[m] · g[n-m]
+
+Feature Map:
+  S(i,j) = (I * K)(i,j) = Σₘ Σₙ I(i+m, j+n) · K(m,n)
+
+Pooling (Max):
+  P(i,j) = max{feature map in window}
+
+ReLU Activation:
+  f(x) = max(0, x)`,
+
+    steps: [
+      { n: '01', text: '<b>Input Image</b> — (H × W × C): height, width, channels (RGB = 3)' },
+      { n: '02', text: '<b>Conv Layer</b> — Multiple filters slide karte hain, each detecting different features' },
+      { n: '03', text: '<b>ReLU Activation</b> — Negative values zero karo, non-linearity laao' },
+      { n: '04', text: '<b>Pooling Layer</b> — Max/Avg pooling: size reduce, translation invariance' },
+      { n: '05', text: '<b>Deep Layers</b> — Stack karo: simple → complex features' },
+      { n: '06', text: '<b>Flatten + FC</b> — 2D features → 1D → Final classification/regression' },
+    ],
+
+    pros: ['Image tasks mein unmatched accuracy', 'Automatic feature extraction (no manual features)', 'Translation invariant', 'Parameter sharing (efficient)', 'Transfer learning available (pretrained models)'],
+    cons: ['Bahut zyada data chahiye', 'Training bahut slow (GPU required)', 'Interpretability kam (black box)', 'Hyperparameter tuning complex', 'Memory intensive'],
+
+    usecases: ['Image Classification', 'Object Detection', 'Face Recognition', 'Medical Imaging (X-Ray, MRI)', 'Self-Driving Cars', 'OCR'],
+
+    when: 'Har image-related task! X-ray analysis, face unlock, object detection, quality inspection. Transfer learning se kam data mein bhi kaam karta hai.',
+    whenNot: 'Tabular data (XGBoost use karo). Sequential data (LSTM). Jab bahut kam data ho aur transfer learning possible nahi. Jab GPU available nahi.',
+
+    params: [
+      { name: 'filters', default: '32,64,128', desc: 'Har conv layer mein filters ki count' },
+      { name: 'kernel_size', default: '(3,3)', desc: 'Filter ka size' },
+      { name: 'pool_size', default: '(2,2)', desc: 'Pooling window size' },
+      { name: 'dropout', default: '0.5', desc: 'Overfitting rokne ke liye' },
+      { name: 'learning_rate', default: '0.001', desc: 'Adam optimizer ka default' },
+    ],
+
+    code: `<span class="cm"># CNN — Image Classification (CIFAR-10 style)</span>
+<span class="kw">import</span> tensorflow <span class="kw">as</span> tf
+<span class="kw">from</span> tensorflow.keras <span class="kw">import</span> layers, models
+
+<span class="cm"># CNN Architecture banao</span>
+model = models.<span class="fn">Sequential</span>([
+    <span class="cm"># Block 1: Simple features (edges)</span>
+    layers.<span class="fn">Conv2D</span>(<span class="nm">32</span>, (<span class="nm">3</span>,<span class="nm">3</span>), activation=<span class="st">'relu'</span>, input_shape=(<span class="nm">32</span>,<span class="nm">32</span>,<span class="nm">3</span>)),
+    layers.<span class="fn">MaxPooling2D</span>((<span class="nm">2</span>,<span class="nm">2</span>)),
+    
+    <span class="cm"># Block 2: Complex features (shapes)</span>
+    layers.<span class="fn">Conv2D</span>(<span class="nm">64</span>, (<span class="nm">3</span>,<span class="nm">3</span>), activation=<span class="st">'relu'</span>),
+    layers.<span class="fn">MaxPooling2D</span>((<span class="nm">2</span>,<span class="nm">2</span>)),
+    
+    <span class="cm"># Block 3: Abstract features (objects)</span>
+    layers.<span class="fn">Conv2D</span>(<span class="nm">128</span>, (<span class="nm">3</span>,<span class="nm">3</span>), activation=<span class="st">'relu'</span>),
+    
+    <span class="cm"># Classification head</span>
+    layers.<span class="fn">Flatten</span>(),
+    layers.<span class="fn">Dropout</span>(<span class="nm">0.5</span>),
+    layers.<span class="fn">Dense</span>(<span class="nm">64</span>, activation=<span class="st">'relu'</span>),
+    layers.<span class="fn">Dense</span>(<span class="nm">10</span>, activation=<span class="st">'softmax'</span>)  <span class="cm"># 10 classes</span>
+])
+
+model.<span class="fn">compile</span>(optimizer=<span class="st">'adam'</span>, loss=<span class="st">'categorical_crossentropy'</span>, metrics=[<span class="st">'accuracy'</span>])
+model.<span class="fn">fit</span>(X_train, y_train, epochs=<span class="nm">20</span>, batch_size=<span class="nm">32</span>, validation_split=<span class="nm">0.2</span>)`,
+
+    tip: 'Scratch se CNN mat banao! <b>Transfer Learning</b> use karo — ResNet50, VGG16, EfficientNet pretrained models ImageNet pe. Fine-tune karo apne data pe. 1000 images mein bhi 95%+ accuracy possible hai transfer learning se!'
+  },
+
+  {
+    id: 'lstm',
+    name: 'LSTM — Long Short-Term Memory',
+    tagline: 'Sequential data ki memory — time series ka master',
+    icon: '🧠',
+    color: '#26a69a',
+    cat: 'deep',
+    difficulty: 'hard',
+    preview: 'Time series, text, speech ke liye. Past information ko "yaad" rakhta hai. Vanishing gradient problem solve karta hai Gates ke through.',
+
+    description: `LSTM ek special type of <span class="highlight">Recurrent Neural Network (RNN)</span> hai jo <span class="highlight2">long-term dependencies</span> yaad rakh sakta hai. Regular RNN bhool jaata hai purani information (vanishing gradient), LSTM mein <span class="highlight3">3 gates</span> hain jo control karte hain:<br><br>
+• <b>Forget Gate:</b> Kya bhoolna hai decide karta hai<br>
+• <b>Input Gate:</b> Kya naya information store karna hai<br>
+• <b>Output Gate:</b> Kya output mein dena hai<br><br>
+Ye gates neural network ke "memory cells" ki tarah kaam karte hain.`,
+
+    analogy: `Ek novel padhte waqt tum sab kuch yaad nahi rakhte. Jab hero ka naam aata hai toh remember karte ho, jab boring description aati hai toh skip karte ho. Jab "murder mystery solved" aata hai toh sab clues yaad aa jaate hain. LSTM exactly yahi karta hai — important information yaad rakhta hai, irrelevant bhool jaata hai — ek story sequence pe!`,
+
+    formula: `Forget Gate:
+  fₜ = σ(Wf · [hₜ₋₁, xₜ] + bf)
+
+Input Gate:
+  iₜ = σ(Wi · [hₜ₋₁, xₜ] + bi)
+  C̃ₜ = tanh(Wc · [hₜ₋₁, xₜ] + bc)
+
+Cell State Update:
+  Cₜ = fₜ ⊙ Cₜ₋₁ + iₜ ⊙ C̃ₜ
+
+Output Gate:
+  oₜ = σ(Wo · [hₜ₋₁, xₜ] + bo)
+  hₜ = oₜ ⊙ tanh(Cₜ)`,
+
+    steps: [
+      { n: '01', text: '<b>Sequence input</b> — Data ko time steps mein arrange karo: [sample, timesteps, features]' },
+      { n: '02', text: '<b>Forget Gate</b> — Previous cell state mein se kya bhoolna hai decide karo' },
+      { n: '03', text: '<b>Input Gate</b> — Naya information cell state mein add karo' },
+      { n: '04', text: '<b>Cell State update</b> — Memory update hoti hai' },
+      { n: '05', text: '<b>Output Gate</b> — Current hidden state decide karo' },
+      { n: '06', text: '<b>Final prediction</b> — Last timestep ka output ya sequence ka output' },
+    ],
+
+    pros: ['Long-term dependencies yaad rakhta hai', 'Vanishing gradient solve', 'Variable length sequences handle', 'Bidirectional LSTM aur better', 'Text, audio, time series sab ke liye'],
+    cons: ['Bahut slow training', 'Zyada data chahiye', 'Hyperparameter complex', 'Transformers ne bahut tasks mein beat kar diya', 'Parallelization difficult'],
+
+    usecases: ['Stock Price Prediction', 'Machine Translation', 'Speech Recognition', 'Music Generation', 'Sentiment Analysis', 'Weather Forecasting'],
+
+    when: 'Time series data. Sequential text data. Speech/audio. Jab order matters. Jab long-range dependencies hon (early words affect later words).',
+    whenNot: 'Tabular data (XGBoost). Image data (CNN). Short sequences (simple RNN ya CNN works). Modern NLP tasks (use Transformers — they are better).',
+
+    params: [
+      { name: 'units', default: '128', desc: 'LSTM cells ki number' },
+      { name: 'return_sequences', default: 'False', desc: 'True karo jab stacked LSTM ho ya sequence output' },
+      { name: 'dropout', default: '0.2', desc: 'Input dropout' },
+      { name: 'recurrent_dropout', default: '0.2', desc: 'Recurrent connections dropout' },
+    ],
+
+    code: `<span class="cm"># LSTM — Stock Price Prediction</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> tensorflow <span class="kw">as</span> tf
+<span class="kw">from</span> tensorflow.keras <span class="kw">import</span> layers, models
+
+<span class="cm"># Data reshape: (samples, timesteps, features)</span>
+<span class="cm"># 60 din ka data dekh ke agle din predict karo</span>
+X = X.reshape(-<span class="nm">1</span>, <span class="nm">60</span>, <span class="nm">1</span>)
+
+<span class="cm"># LSTM Model</span>
+model = models.<span class="fn">Sequential</span>([
+    <span class="cm"># Stacked LSTM layers</span>
+    layers.<span class="fn">LSTM</span>(<span class="nm">128</span>, return_sequences=<span class="nm">True</span>,
+               input_shape=(<span class="nm">60</span>, <span class="nm">1</span>),
+               dropout=<span class="nm">0.2</span>, recurrent_dropout=<span class="nm">0.2</span>),
+    layers.<span class="fn">LSTM</span>(<span class="nm">64</span>, dropout=<span class="nm">0.2</span>),
+    
+    <span class="cm"># Output: next day price</span>
+    layers.<span class="fn">Dense</span>(<span class="nm">32</span>, activation=<span class="st">'relu'</span>),
+    layers.<span class="fn">Dense</span>(<span class="nm">1</span>)  <span class="cm"># Regression output</span>
+])
+
+model.<span class="fn">compile</span>(
+    optimizer=tf.keras.optimizers.<span class="fn">Adam</span>(lr=<span class="nm">0.001</span>),
+    loss=<span class="st">'mse'</span>
+)
+model.<span class="fn">fit</span>(X, y, epochs=<span class="nm">50</span>, batch_size=<span class="nm">32</span>, validation_split=<span class="nm">0.1</span>)`,
+
+    tip: 'Modern NLP mein LSTM ko Transformers (BERT, GPT) ne replace kar diya hai. Lekin time series ke liye LSTM abhi bhi relevant hai! Bidirectional LSTM try karo — forward aur backward dono directions se sequence process karta hai — accuracy improve hoti hai!'
+  },
+
+  {
+    id: 'ridge-lasso',
+    name: 'Ridge & Lasso Regression',
+    tagline: 'Linear Regression + Regularization = Overfitting ka ilaaj',
+    icon: '🔧',
+    color: '#ab47bc',
+    cat: 'regression',
+    difficulty: 'medium',
+    preview: 'Linear Regression ka upgraded version jo overfitting rokta hai. Ridge = L2 penalty, Lasso = L1 penalty jo features select bhi karta hai.',
+
+    description: `Ridge aur Lasso dono <span class="highlight">regularized versions</span> of Linear Regression hain. Jab features zyada hon ya model overfit kare, tabnatural Linear Regression fail ho jaata hai.<br><br>
+<b>Ridge (L2):</b> Coefficients ko <span class="highlight2">small karta hai</span> lekin zero nahi banata — saare features rakhta hai<br>
+<b>Lasso (L1):</b> Kuch coefficients ko exactly <span class="highlight3">zero kar deta hai</span> — automatic feature selection!<br>
+<b>ElasticNet:</b> Ridge + Lasso ka combination (best of both!)`,
+
+    analogy: `Socho ek student exam ke liye 100 books padh raha hai. Overfit student: sab kuch exactly yaad karta hai (training mein 100%, test mein 40%). Ridge student: sab books padhta hai lekin less importance deta hai irrelevant books ko. Lasso student: 30 most important books choose karta hai, baaki 70 completely ignore karta hai. Lasso = smart feature selection!`,
+
+    formula: `Ridge (L2 Regularization):
+  J(β) = Σ(Yᵢ - Ŷᵢ)² + λΣβⱼ²
+  → Coefficients small but non-zero
+
+Lasso (L1 Regularization):
+  J(β) = Σ(Yᵢ - Ŷᵢ)² + λΣ|βⱼ|
+  → Some coefficients exactly = 0
+
+ElasticNet (L1 + L2):
+  J(β) = MSE + λ₁Σ|βⱼ| + λ₂Σβⱼ²
+
+λ (alpha) = regularization strength`,
+
+    steps: [
+      { n: '01', text: '<b>Problem identify karo</b> — Bahut features, multicollinearity, ya overfitting?' },
+      { n: '02', text: '<b>Algorithm choose karo</b> — Ridge (sab features important), Lasso (feature selection chahiye), ElasticNet (correlated features hain)' },
+      { n: '03', text: '<b>Scale karo</b> — StandardScaler ZAROOR use karo, warna penalty unfair hogi' },
+      { n: '04', text: '<b>Alpha tune karo</b> — Cross-validation se best alpha find karo (RidgeCV / LassoCV)' },
+      { n: '05', text: '<b>Zero coefficients check karo</b> — Lasso ne kaunse features select kiye?' },
+    ],
+
+    pros: ['Overfitting rokta hai', 'Multicollinearity handle karta hai', 'Lasso = automatic feature selection', 'Linear model ki interpretability maintain', 'Computationally efficient'],
+    cons: ['Alpha tune karna padta hai', 'Lasso correlated features mein se ek choose karta hai arbitrarily', 'Non-linear relationships capture nahi karta', 'Ridge never drops features completely'],
+
+    usecases: ['High-dimensional data (genomics, text features)', 'When features > samples', 'Multicollinear features handle karna', 'Feature selection pipeline'],
+
+    when: 'Jab Linear Regression overfit kare. Jab features bahut zyada hon. Jab feature selection chahiye (Lasso). Jab multicollinearity ho (Ridge). Default over plain Linear Regression!',
+    whenNot: 'Jab non-linear relationships hon. Jab tree-based methods se already good results mil rahe hon.',
+
+    params: [
+      { name: 'alpha (λ)', default: '1.0', desc: 'Regularization strength: bada = zyada regularization' },
+      { name: 'l1_ratio', default: '0.5', desc: 'ElasticNet mein L1 vs L2 ratio' },
+      { name: 'max_iter', default: '1000', desc: 'Convergence ke liye max iterations' },
+    ],
+
+    code: `<span class="cm"># Ridge, Lasso, ElasticNet comparison</span>
+<span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> <span class="nm">Ridge</span>, <span class="nm">Lasso</span>, <span class="nm">ElasticNet</span>, <span class="nm">RidgeCV</span>
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> <span class="nm">StandardScaler</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># ZAROORI: Scale karo pehle!</span>
+scaler = <span class="fn">StandardScaler</span>()
+X_scaled = scaler.<span class="fn">fit_transform</span>(X_train)
+
+<span class="cm"># Ridge — Cross-Validation se best alpha</span>
+alphas = [<span class="nm">0.01</span>, <span class="nm">0.1</span>, <span class="nm">1</span>, <span class="nm">10</span>, <span class="nm">100</span>]
+ridge_cv = <span class="fn">RidgeCV</span>(alphas=alphas, cv=<span class="nm">5</span>)
+ridge_cv.<span class="fn">fit</span>(X_scaled, y_train)
+<span class="fn">print</span>(<span class="st">f"Ridge best alpha: {ridge_cv.alpha_}"</span>)
+
+<span class="cm"># Lasso — Feature Selection dekho</span>
+lasso = <span class="fn">Lasso</span>(alpha=<span class="nm">0.1</span>)
+lasso.<span class="fn">fit</span>(X_scaled, y_train)
+selected = np.<span class="fn">sum</span>(lasso.coef_ != <span class="nm">0</span>)
+<span class="fn">print</span>(<span class="st">f"Lasso selected {selected}/{X.shape[1]} features"</span>)
+
+<span class="cm"># Zero coefficient = feature rejected by Lasso</span>
+<span class="kw">for</span> name, coef <span class="kw">in</span> <span class="fn">zip</span>(feature_names, lasso.coef_):
+    status = <span class="st">"✓ KEPT"</span> <span class="kw">if</span> coef != <span class="nm">0</span> <span class="kw">else</span> <span class="st">"✗ DROPPED"</span>
+    <span class="fn">print</span>(<span class="st">f"{name}: {coef:.4f} {status}"</span>)`,
+
+    tip: 'Practically: Lasso feature selection ke liye use karo → jo features Lasso ne select kiye unpe Random Forest ya XGBoost run karo for best results! ElasticNet try karo jab correlated features hon — Lasso correlated features mein se sirf ek rakhta hai, ElasticNet dono rakh sakta hai.'
+  },
+];
+
+// ========= RENDER =========
+const grid = document.getElementById('algoGrid');
+const catNav = document.getElementById('catNav');
+const searchInput = document.getElementById('searchInput');
+const algoCount = document.getElementById('algoCount');
+const noResults = document.getElementById('noResults');
+
+let activeFilter = 'all';
+let searchQuery = '';
+
+function getColorForCat(cat) {
+  const map = { regression:'#6c63ff', classification:'#ff6584', ensemble:'#f9a825', clustering:'#26c6da', deep:'#7c4dff' };
+  return map[cat] || '#6c63ff';
+}
+
+function renderCards() {
+  const filtered = ALGOS.filter(a => {
+    const matchCat = activeFilter === 'all' || a.cat === activeFilter;
+    const q = searchQuery.toLowerCase();
+    const matchSearch = !q || a.name.toLowerCase().includes(q) || a.tagline.toLowerCase().includes(q) || a.preview.toLowerCase().includes(q);
+    return matchCat && matchSearch;
+  });
+
+  noResults.style.display = filtered.length === 0 ? 'block' : 'none';
+  algoCount.textContent = `${filtered.length} algorithm${filtered.length !== 1 ? 's' : ''}`;
+
+  grid.innerHTML = '';
+  filtered.forEach(a => {
+    const card = document.createElement('div');
+    card.className = 'algo-card';
+    card.dataset.id = a.id;
+    card.style.borderTopColor = a.color;
+    card.style.borderTop = `3px solid ${a.color}`;
+
+    const diffClass = a.difficulty === 'easy' ? 'easy' : a.difficulty === 'hard' ? 'hard' : 'medium';
+    const diffLabel = a.difficulty === 'easy' ? 'BEGINNER' : a.difficulty === 'hard' ? 'ADVANCED' : 'INTERMEDIATE';
+
+    const stepsHTML = a.steps.map(s => `
+      <div class="step">
+        <div class="step-num">${s.n}</div>
+        <div class="step-text">${s.text}</div>
+      </div>`).join('');
+
+    const paramsHTML = a.params ? `
+      <table class="param-table">
+        <tr><th>Parameter</th><th>Default</th><th>Description</th></tr>
+        ${a.params.map(p => `<tr>
+          <td class="param-name">${p.name}</td>
+          <td style="font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--accent3)">${p.default}</td>
+          <td>${p.desc}</td>
+        </tr>`).join('')}
+      </table>` : '';
+
+    const ucHTML = a.usecases.map(u => `<span class="uc-chip">${u}</span>`).join('');
+
+    card.innerHTML = `
+      <div class="card-header" onclick="toggleCard('${a.id}')">
+        <div class="algo-icon" style="background:${a.color}20;color:${a.color}">${a.icon}</div>
+        <div class="card-title-block">
+          <div class="tag-cat" style="background:${a.color}18;color:${a.color}">${a.cat.toUpperCase()}</div>
+          <div class="algo-name">${a.name}</div>
+          <div class="algo-tagline">${a.tagline}</div>
+        </div>
+        <div>
+          <span class="difficulty-badge ${diffClass}">${diffLabel}</span>
+        </div>
+        <button class="close-btn" onclick="event.stopPropagation();closeCard('${a.id}')">×</button>
+      </div>
+      <div class="card-preview">${a.preview}</div>
+      <div class="expand-hint" onclick="toggleCard('${a.id}')">
+        <span>Deep Dive karo</span>
+        <svg class="arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" style="transition:transform 0.3s">
+          <path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="deep-content">
+        <div class="section-title">📖 Deep Description</div>
+        <div class="deep-desc">${a.description}</div>
+
+        <div class="analogy-box">${a.analogy}</div>
+
+        <div class="section-title">🧮 Math Formula</div>
+        <div class="formula-box"><div class="formula-label">Mathematical Foundation</div>${a.formula}</div>
+
+        <div class="section-title">🔢 Algorithm Steps</div>
+        <div class="steps">${stepsHTML}</div>
+
+        <div class="section-title">✅ Pros & Cons</div>
+        <div class="pros-cons">
+          <div class="pros">
+            <div class="pros-cons-title">Advantages</div>
+            <ul>${a.pros.map(p => `<li>${p}</li>`).join('')}</ul>
+          </div>
+          <div class="cons">
+            <div class="pros-cons-title">Disadvantages</div>
+            <ul>${a.cons.map(c => `<li>${c}</li>`).join('')}</ul>
+          </div>
+        </div>
+
+        <div class="section-title">🎯 When to Use?</div>
+        <div class="when-grid">
+          <div class="when-use"><div class="when-title">✅ Use karo jab</div>${a.when}</div>
+          <div class="when-not"><div class="when-title">⚠️ Avoid karo jab</div>${a.whenNot}</div>
+        </div>
+
+        <div class="section-title">🌍 Real-World Use Cases</div>
+        <div class="use-cases">${ucHTML}</div>
+
+        ${a.params ? `<div class="section-title">⚙️ Key Hyperparameters</div>${paramsHTML}` : ''}
+
+        <div class="section-title">💻 Code Example (Python)</div>
+        <div class="code-block"><pre>${a.code}</pre></div>
+
+        <div class="tip-box">${a.tip}</div>
+      </div>`;
+
+    grid.appendChild(card);
+  });
+}
+
+function toggleCard(id) {
+  const card = grid.querySelector(`[data-id="${id}"]`);
+  if (!card) return;
+  const isOpen = card.classList.contains('open');
+  // Close all
+  grid.querySelectorAll('.algo-card.open').forEach(c => c.classList.remove('open'));
+  if (!isOpen) {
+    card.classList.add('open');
+    setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  }
+}
+
+function closeCard(id) {
+  const card = grid.querySelector(`[data-id="${id}"]`);
+  if (card) card.classList.remove('open');
+}
+
+catNav.addEventListener('click', e => {
+  const tab = e.target.closest('.cat-tab');
+  if (!tab) return;
+  catNav.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  activeFilter = tab.dataset.cat;
+  renderCards();
+});
+
+searchInput.addEventListener('input', e => {
+  searchQuery = e.target.value;
+  renderCards();
+});
+
+renderCards();
+</script>
+</body>
+</html>
